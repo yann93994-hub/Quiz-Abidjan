@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Quiz Abidjan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --night:#151a2e;
+    --night2:#1e2440;
+    --orange:#ff6b35;
+    --gold:#ffd23f;
+    --emerald:#06d6a0;
+    --cream:#f4f1de;
+    --red:#ff4d6d;
+  }
+  *{box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    background:radial-gradient(ellipse at top, var(--night2) 0%, var(--night) 60%);
+    color:var(--cream);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow-x:hidden;
+    padding:16px;
+  }
+  .app{
+    width:100%;
+    max-width:420px;
+    min-height:min(760px, 92vh);
+    background:linear-gradient(180deg, var(--night2), var(--night));
+    border-radius:28px;
+    box-shadow:0 20px 60px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.04) inset;
+    position:relative;
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+  }
+  .screen{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    padding:28px 22px;
+    animation:fadeIn .35s ease;
+  }
+  @keyframes fadeIn{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);}}
+
+  /* ---- Header eyebrow ---- */
+  .eyebrow{
+    font-size:11px;
+    letter-spacing:3px;
+    text-transform:uppercase;
+    color:var(--gold);
+    font-weight:700;
+    opacity:.85;
+    margin-bottom:6px;
+  }
+
+  /* ---- START SCREEN ---- */
+  .logo-line{
+    font-family:'Anton', sans-serif;
+    font-size:56px;
+    line-height:0.9;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    background:linear-gradient(90deg, var(--orange), var(--gold));
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+    margin-top:8px;
+  }
+  .sub{
+    color:rgba(244,241,222,0.65);
+    font-size:14.5px;
+    margin-top:10px;
+    line-height:1.5;
+    max-width:30ch;
+  }
+  .cat-grid{
+    margin-top:34px;
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+  }
+  .cat-card{
+    background:rgba(255,255,255,0.04);
+    border:1px solid rgba(255,255,255,0.08);
+    border-radius:16px;
+    padding:16px 18px;
+    display:flex;
+    align-items:center;
+    gap:14px;
+    cursor:pointer;
+    transition:transform .15s ease, border-color .15s ease, background .15s ease;
+  }
+  .cat-card:active{transform:scale(0.97);}
+  .cat-card.selected{
+    border-color:var(--orange);
+    background:rgba(255,107,53,0.12);
+  }
+  .cat-emoji{font-size:26px;}
+  .cat-text .cat-title{font-weight:800; font-size:15.5px;}
+  .cat-text .cat-desc{font-size:12.5px; color:rgba(244,241,222,0.55); margin-top:2px;}
+
+  .spacer{flex:1;}
+
+  .btn{
+    border:none;
+    border-radius:16px;
+    padding:17px;
+    font-family:'Inter',sans-serif;
+    font-weight:800;
+    font-size:16px;
+    letter-spacing:0.3px;
+    cursor:pointer;
+    width:100%;
+    transition:transform .12s ease, opacity .12s ease;
+  }
+  .btn:active{transform:scale(0.97);}
+  .btn-primary{
+    background:linear-gradient(90deg, var(--orange), #ff8c5a);
+    color:var(--night);
+    box-shadow:0 8px 24px rgba(255,107,53,0.35);
+  }
+  .btn-primary:disabled{opacity:0.4; box-shadow:none;}
+  .btn-ghost{
+    background:transparent;
+    color:var(--cream);
+    border:1px solid rgba(255,255,255,0.15);
+  }
+
+  /* ---- QUIZ SCREEN ---- */
+  .top-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:22px;
+  }
+  .progress-track{
+    flex:1;
+    height:6px;
+    background:rgba(255,255,255,0.08);
+    border-radius:6px;
+    margin:0 14px;
+    overflow:hidden;
+  }
+  .progress-fill{
+    height:100%;
+    background:linear-gradient(90deg, var(--emerald), var(--gold));
+    border-radius:6px;
+    transition:width .3s ease;
+  }
+  .qnum{font-family:'Anton'; font-size:15px; color:var(--gold); letter-spacing:1px;}
+
+  .clock{
+    width:52px; height:52px;
+    border-radius:50%;
+    position:relative;
+    display:flex; align-items:center; justify-content:center;
+    background:rgba(255,255,255,0.04);
+  }
+  .clock svg{position:absolute; top:0; left:0; transform:rotate(-90deg);}
+  .clock-num{font-family:'Anton'; font-size:17px; color:var(--cream); z-index:1;}
+
+  .streak-bar{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    font-size:12.5px;
+    color:rgba(244,241,222,0.6);
+    margin-bottom:18px;
+    min-height:16px;
+  }
+  .flame{color:var(--orange); font-weight:800;}
+
+  .question-box{
+    background:rgba(255,255,255,0.04);
+    border:1px solid rgba(255,255,255,0.07);
+    border-radius:18px;
+    padding:24px 20px;
+    min-height:120px;
+    display:flex;
+    align-items:center;
+    font-size:19px;
+    font-weight:700;
+    line-height:1.4;
+  }
+
+  .answers{
+    margin-top:20px;
+    display:flex;
+    flex-direction:column;
+    gap:11px;
+  }
+  .answer{
+    background:rgba(255,255,255,0.04);
+    border:1.5px solid rgba(255,255,255,0.1);
+    border-radius:14px;
+    padding:15px 16px;
+    font-size:15px;
+    font-weight:600;
+    color:var(--cream);
+    cursor:pointer;
+    text-align:left;
+    transition:transform .12s ease, border-color .12s, background .12s;
+  }
+  .answer:active{transform:scale(0.98);}
+  .answer.correct{
+    background:rgba(6,214,160,0.18);
+    border-color:var(--emerald);
+    color:var(--emerald);
+  }
+  .answer.wrong{
+    background:rgba(255,77,109,0.18);
+    border-color:var(--red);
+    color:var(--red);
+  }
+  .answer.disabled{pointer-events:none; opacity:0.55;}
+  .answer.disabled.correct, .answer.disabled.wrong{opacity:1;}
+
+  /* ---- RESULT SCREEN ---- */
+  .result-wrap{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    text-align:center;
+    flex:1;
+    justify-content:center;
+  }
+  .score-ring{
+    width:170px; height:170px;
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    position:relative;
+    margin:22px 0 8px;
+  }
+  .score-ring svg{position:absolute; top:0; left:0; transform:rotate(-90deg);}
+  .score-num{font-family:'Anton'; font-size:44px; color:var(--gold); z-index:1;}
+  .score-label{font-size:12px; letter-spacing:2px; text-transform:uppercase; color:rgba(244,241,222,0.5); z-index:1; margin-top:-6px;}
+  .result-msg{font-size:16px; font-weight:700; margin-top:6px; max-width:26ch;}
+  .result-actions{width:100%; display:flex; flex-direction:column; gap:10px; margin-top:32px;}
+
+  ::selection{background:var(--orange); color:var(--night);}
+</style>
+</head>
+<body>
+
+<div class="app" id="app"></div>
+
+<script>
+const QUESTIONS = {
+  general: [
+    {q:"Quelle est la capitale politique de la Côte d'Ivoire ?", a:["Abidjan","Yamoussoukro","Bouaké","San-Pédro"], c:1},
+    {q:"Quel fleuve est le plus long du monde ?", a:["Amazone","Nil","Congo","Mississippi"], c:1},
+    {q:"Combien de continents compte-t-on sur Terre ?", a:["5","6","7","8"], c:2},
+    {q:"Quelle monnaie utilise la Côte d'Ivoire ?", a:["Cedi","Naira","Franc CFA","Dalasi"], c:2},
+    {q:"Qui a peint la Joconde ?", a:["Michel-Ange","Léonard de Vinci","Raphaël","Rembrandt"], c:1},
+    {q:"Quelle planète est la plus proche du Soleil ?", a:["Vénus","Mercure","Mars","Terre"], c:1},
+    {q:"En quelle année la Côte d'Ivoire a-t-elle obtenu son indépendance ?", a:["1958","1960","1962","1965"], c:1},
+    {q:"Quel est l'organe qui pompe le sang dans le corps humain ?", a:["Le foie","Le cœur","Le poumon","Le rein"], c:1},
+    {q:"Quelle est la plus grande forêt tropicale du monde ?", a:["Forêt du Congo","Forêt de Taï","Amazonie","Forêt de Bornéo"], c:2},
+    {q:"Combien de temps met la lumière du Soleil pour atteindre la Terre ?", a:["8 minutes","8 secondes","8 heures","1 jour"], c:0},
+  ],
+  foot: [
+    {q:"Combien de fois la Côte d'Ivoire a-t-elle remporté la CAN ?", a:["1 fois","2 fois","3 fois","4 fois"], c:2},
+    {q:"Quel club anglais est surnommé 'les Reds' ?", a:["Manchester United","Liverpool","Arsenal","Chelsea"], c:1},
+    {q:"Combien de joueurs une équipe de football aligne-t-elle sur le terrain ?", a:["9","10","11","12"], c:2},
+    {q:"Qui détient le record de buts en Ligue des Champions ?", a:["Lionel Messi","Cristiano Ronaldo","Robert Lewandowski","Karim Benzema"], c:1},
+    {q:"Quel pays a organisé la Coupe du Monde 2022 ?", a:["Qatar","Émirats Arabes Unis","Arabie Saoudite","Koweït"], c:0},
+    {q:"Didier Drogba a marqué le penalty décisif dans quelle finale de C1 ?", a:["2010 (Inter Milan)","2012 (Chelsea)","2014 (Real Madrid)","2008 (Manchester United)"], c:1},
+    {q:"Combien de minutes dure un match de football (hors prolongations) ?", a:["80","90","100","120"], c:1},
+    {q:"Quel club italien est surnommé 'la Vieille Dame' ?", a:["AC Milan","Inter Milan","Juventus","AS Roma"], c:2},
+    {q:"Qui est le meilleur buteur de l'histoire des Éléphants de Côte d'Ivoire ?", a:["Yaya Touré","Didier Drogba","Salomon Kalou","Wilfried Zaha"], c:1},
+    {q:"En quelle année la France a-t-elle remporté sa première Coupe du Monde ?", a:["1994","1998","2002","2006"], c:1},
+  ]
+};
+
+const TOTAL_QUESTIONS = 7;
+const TIME_PER_Q = 12;
+
+let state = {
+  screen: 'start',
+  category: null,
+  quiz: [],
+  index: 0,
+  score: 0,
+  streak: 0,
+  bestStreak: 0,
+  timeLeft: TIME_PER_Q,
+  timerId: null,
+  answered: false,
+};
+
+function shuffle(arr){
+  const a = [...arr];
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+function buildQuiz(cat){
+  let pool = [];
+  if(cat === 'mix'){
+    pool = shuffle([...QUESTIONS.general, ...QUESTIONS.foot]).slice(0, TOTAL_QUESTIONS);
+  } else {
+    pool = shuffle(QUESTIONS[cat]).slice(0, TOTAL_QUESTIONS);
+  }
+  return pool.map(q => {
+    const options = q.a.map((text, i) => ({text, correct: i === q.c}));
+    return {question: q.q, options: shuffle(options)};
+  });
+}
+
+function selectCategory(cat){
+  state.category = cat;
+  render();
+}
+
+function startQuiz(){
+  if(!state.category) return;
+  state.quiz = buildQuiz(state.category);
+  state.index = 0;
+  state.score = 0;
+  state.streak = 0;
+  state.bestStreak = 0;
+  state.screen = 'quiz';
+  startTimer();
+  render();
+}
+
+function startTimer(){
+  clearInterval(state.timerId);
+  state.timeLeft = TIME_PER_Q;
+  state.answered = false;
+  state.timerId = setInterval(() => {
+    state.timeLeft -= 1;
+    if(state.timeLeft <= 0){
+      clearInterval(state.timerId);
+      handleAnswer(-1); // timeout, no answer selected
+    } else {
+      updateTimerUI();
+    }
+  }, 1000);
+}
+
+function handleAnswer(selectedIdx){
+  if(state.answered) return;
+  state.answered = true;
+  clearInterval(state.timerId);
+  const q = state.quiz[state.index];
+  const correctIdx = q.options.findIndex(o => o.correct);
+  const isCorrect = selectedIdx === correctIdx;
+  if(isCorrect){
+    state.score += 1;
+    state.streak += 1;
+    state.bestStreak = Math.max(state.bestStreak, state.streak);
+  } else {
+    state.streak = 0;
+  }
+  render(selectedIdx, correctIdx);
+  setTimeout(() => {
+    if(state.index < state.quiz.length - 1){
+      state.index += 1;
+      startTimer();
+      render();
+    } else {
+      state.screen = 'result';
+      render();
+    }
+  }, 1100);
+}
+
+function restart(){
+  state.screen = 'start';
+  state.category = null;
+  render();
+}
+
+function updateTimerUI(){
+  const circle = document.getElementById('clock-circle');
+  const num = document.getElementById('clock-num');
+  if(circle && num){
+    const pct = state.timeLeft / TIME_PER_Q;
+    const circumference = 2 * Math.PI * 22;
+    circle.style.strokeDashoffset = circumference * (1 - pct);
+    circle.style.stroke = pct < 0.3 ? 'var(--red)' : 'var(--gold)';
+    num.textContent = state.timeLeft;
+  }
+}
+
+function circleSvg(id, radius, strokeWidth, pct, color){
+  const circumference = 2 * Math.PI * radius;
+  const size = (radius + strokeWidth) * 2;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+    <circle cx="${size/2}" cy="${size/2}" r="${radius}" stroke="rgba(255,255,255,0.08)" stroke-width="${strokeWidth}" fill="none"/>
+    <circle id="${id}" cx="${size/2}" cy="${size/2}" r="${radius}" stroke="${color}" stroke-width="${strokeWidth}" fill="none"
+      stroke-linecap="round"
+      stroke-dasharray="${circumference}"
+      stroke-dashoffset="${circumference * (1 - pct)}"
+      style="transition: stroke-dashoffset 1s linear;"/>
+  </svg>`;
+}
+
+function render(selectedIdx, correctIdx){
+  const app = document.getElementById('app');
+
+  if(state.screen === 'start'){
+    app.innerHTML = `
+      <div class="screen">
+        <div class="eyebrow">Quiz mobile</div>
+        <div class="logo-line">QUIZ<br>ABIDJAN</div>
+        <div class="sub">Culture générale et football. ${TOTAL_QUESTIONS} questions, ${TIME_PER_Q} secondes chacune. Choisis ta catégorie.</div>
+        <div class="cat-grid">
+          <div class="cat-card ${state.category==='mix'?'selected':''}" onclick="selectCategory('mix')">
+            <div class="cat-emoji">🔀</div>
+            <div class="cat-text">
+              <div class="cat-title">Mix général</div>
+              <div class="cat-desc">Un peu de tout</div>
+            </div>
+          </div>
+          <div class="cat-card ${state.category==='general'?'selected':''}" onclick="selectCategory('general')">
+            <div class="cat-emoji">🌍</div>
+            <div class="cat-text">
+              <div class="cat-title">Culture générale</div>
+              <div class="cat-desc">Géo, histoire, sciences</div>
+            </div>
+          </div>
+          <div class="cat-card ${state.category==='foot'?'selected':''}" onclick="selectCategory('foot')">
+            <div class="cat-emoji">⚽</div>
+            <div class="cat-text">
+              <div class="cat-title">Football</div>
+              <div class="cat-desc">Ligues, CAN, clubs</div>
+            </div>
+          </div>
+        </div>
+        <div class="spacer"></div>
+        <button class="btn btn-primary" ${!state.category?'disabled':''} onclick="startQuiz()">Commencer</button>
+      </div>
+    `;
+    return;
+  }
+
+  if(state.screen === 'quiz'){
+    const q = state.quiz[state.index];
+    const pct = ((state.index) / state.quiz.length) * 100;
+    const timePct = state.timeLeft / TIME_PER_Q;
+    app.innerHTML = `
+      <div class="screen">
+        <div class="top-row">
+          <div class="qnum">${state.index+1}/${state.quiz.length}</div>
+          <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+          <div class="clock">
+            ${circleSvg('clock-circle', 22, 4, timePct, timePct < 0.3 ? 'var(--red)' : 'var(--gold)')}
+            <div class="clock-num" id="clock-num">${state.timeLeft}</div>
+          </div>
+        </div>
+        <div class="streak-bar">${state.streak > 1 ? `<span class="flame">🔥 Série de ${state.streak}</span>` : ''}</div>
+        <div class="question-box">${q.question}</div>
+        <div class="answers">
+          ${q.options.map((opt, i) => {
+            let cls = 'answer';
+            if(state.answered){
+              cls += ' disabled';
+              if(i === correctIdx) cls += ' correct';
+              else if(i === selectedIdx) cls += ' wrong';
+            }
+            return `<div class="${cls}" onclick="handleAnswer(${i})">${opt.text}</div>`;
+          }).join('')}
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  if(state.screen === 'result'){
+    const pct = state.score / state.quiz.length;
+    let msg = "Continue à t'entraîner !";
+    if(pct === 1) msg = "Score parfait, chapeau ! 🏆";
+    else if(pct >= 0.7) msg = "Très solide, bien joué ! 💪";
+    else if(pct >= 0.4) msg = "Pas mal, tu peux mieux faire !";
+    app.innerHTML = `
+      <div class="screen">
+        <div class="result-wrap">
+          <div class="eyebrow">Résultat</div>
+          <div class="score-ring">
+            ${circleSvg('score-circle', 68, 8, pct, 'var(--emerald)')}
+            <div>
+              <div class="score-num">${state.score}/${state.quiz.length}</div>
+              <div class="score-label">Score</div>
+            </div>
+          </div>
+          <div class="result-msg">${msg}</div>
+          <div style="margin-top:10px; font-size:13px; color:rgba(244,241,222,0.55);">Meilleure série : 🔥 ${state.bestStreak}</div>
+        </div>
+        <div class="result-actions">
+          <button class="btn btn-primary" onclick="restart()">Rejouer</button>
+        </div>
+      </div>
+    `;
+    return;
+  }
+}
+
+render();
+</script>
+</body>
+  </html>
